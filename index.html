@@ -209,7 +209,7 @@
       ];
 
       // ★ 토스페이먼츠 실운영 클라이언트 키 (API 개별 연동 키 -> live_ck_... 로 교체하세요!)
-      var TOSS_CLIENT_KEY = "live_ck_c19yvsRYHpVYYpSkqoDYYN2MZ6yFngZiWP";
+      var TOSS_CLIENT_KEY = "test_ck_c19wu5ZIw5YYUlCBrkYfiZ9yEyRTnZLuXH";
       var GAS_CONFIRM_URL = "https://script.google.com/macros/s/AKfycbwJOgLXChD184iSjj75GvIzSzFFKdaBRqOLAUq0hahMX-ALlmuATH_zdUDLNOa2CjxP/exec";
       var activeCategory = "all";
       var selectedProduct = null;
@@ -352,23 +352,25 @@
           return;
         }
 
-        try {
-          sessionStorage.setItem("golden_pay_meta", JSON.stringify({ carNo: carNo, phone: phone, addr: addr }));
-        } catch (eMeta) {}
-
         if (typeof TossPayments === "function") {
           try {
             var tossPayments = TossPayments(TOSS_CLIENT_KEY);
             var baseUrl = (window.location.origin && window.location.origin.indexOf("http") === 0)
               ? (window.location.origin + window.location.pathname)
-              : "https://www.tosspayments.com";
+              : "https://kewnwoo25-netizen.github.io/Goldencar-chakak-/";
+
+            var directSuccessUrl = GAS_CONFIRM_URL +
+              "?action=toss_confirm" +
+              "&carNo=" + encodeURIComponent(carNo) +
+              "&phone=" + encodeURIComponent(phone) +
+              "&addr=" + encodeURIComponent(addr);
 
             tossPayments.requestPayment(payMethod, {
               amount: selectedProduct.price,
               orderId: orderId,
               orderName: orderName,
               customerName: carNo + " 고객님",
-              successUrl: baseUrl + "?pay=success",
+              successUrl: directSuccessUrl,
               failUrl: baseUrl + "?pay=fail"
             }).catch(function(err) {
               statusEl.textContent = "결제창 안내: " + (err && err.message ? err.message : "호스팅 도메인 등록 후 결제창이 정상 호출됩니다.");
@@ -386,71 +388,20 @@
         statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200";
       });
 
-      // 토스페이먼츠 결제 완료/실패 리다이렉트 자동 승인 처리
-      function handleTossRedirectResult() {
+      // 결제 취소/실패 시 안내 표시
+      (function checkPayFail() {
         var qs = new URLSearchParams(window.location.search);
-        var payState = qs.get("pay");
-        if (!payState) return;
-
-        var modal = document.getElementById("legalModal");
-        var titleEl = document.getElementById("legalTitle");
-        var bodyEl = document.getElementById("legalBody");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-
-        if (payState === "fail") {
-          titleEl.textContent = "결제가 완료되지 않았습니다";
-          bodyEl.textContent = "사유: " + (qs.get("message") || "결제가 취소되었거나 실패했습니다.") + "\n다시 결제를 시도해 주세요.";
+        if (qs.get("pay") === "fail") {
+          var modal = document.getElementById("legalModal");
+          document.getElementById("legalTitle").textContent = "결제가 취소되었거나 실패했습니다";
+          document.getElementById("legalBody").textContent = "사유: " + (qs.get("message") || "고객 취소") + "\n다시 결제를 시도해 주세요.";
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
           try { history.replaceState(null, "", window.location.pathname); } catch (eH) {}
-          return;
         }
-
-        if (payState === "success") {
-          var paymentKey = qs.get("paymentKey") || "";
-          var orderId = qs.get("orderId") || "";
-          var amount = qs.get("amount") || "";
-          var meta = {};
-          try { meta = JSON.parse(sessionStorage.getItem("golden_pay_meta") || "{}"); } catch (eM) {}
-
-          titleEl.textContent = "결제 최종 승인 중...";
-          bodyEl.textContent = "토스페이먼츠 결제를 확인하고 있습니다. 잠시만 기다려 주세요.";
-
-          var confirmUrl = GAS_CONFIRM_URL +
-            "?action=toss_confirm" +
-            "&paymentKey=" + encodeURIComponent(paymentKey) +
-            "&orderId=" + encodeURIComponent(orderId) +
-            "&amount=" + encodeURIComponent(amount) +
-            "&carNo=" + encodeURIComponent(meta.carNo || "") +
-            "&phone=" + encodeURIComponent(meta.phone || "") +
-            "&addr=" + encodeURIComponent(meta.addr || "");
-
-          fetch(confirmUrl)
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-              try { history.replaceState(null, "", window.location.pathname); } catch (eH2) {}
-              try { sessionStorage.removeItem("golden_pay_meta"); } catch (eM2) {}
-              if (data && data.ok) {
-                titleEl.textContent = "결제가 정상 완료되었습니다!";
-                bodyEl.textContent =
-                  "상품명: " + (data.orderName || "-") + "\n" +
-                  "결제금액: " + Number(data.amount || amount).toLocaleString() + "원 (" + (data.method || "카드") + ")\n" +
-                  "주문번호: " + (data.orderId || orderId) + "\n\n" +
-                  "정상 접수되었습니다. 감사합니다! (문의: 010-5589-2507)" +
-                  (data.receiptUrl ? "\n\n영수증 확인: " + data.receiptUrl : "");
-              } else {
-                titleEl.textContent = "결제 승인 실패";
-                bodyEl.textContent = "사유: " + ((data && data.message) ? data.message : "승인 처리 중 오류가 발생했습니다.") + "\n문의: 010-5589-2507";
-              }
-            })
-            .catch(function(err) {
-              titleEl.textContent = "승인 통신 오류";
-              bodyEl.textContent = "결제 승인 확인 중 일시 오류가 발생했습니다.\n잠시 후 010-5589-2507로 확인 부탁드립니다. (" + err.message + ")";
-            });
-        }
-      }
+      })();
 
       renderProducts();
-      handleTossRedirectResult();
     })();
   </script>
 </body>
