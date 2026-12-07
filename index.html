@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>킹카X골든카케어 | 프리미엄 출장 방문세차 · 정기구독</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://js.tosspayments.com/v1/payment"></script>
+  <script src="https://js.tosspayments.com/v2/standard"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
@@ -51,6 +51,25 @@
       <div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">서비스 상품 및 이용요금</h2>
         <p class="text-sm text-slate-500 mt-1">차종과 관리 주기를 선택하신 후 [바로 결제하기]를 눌러 비회원 결제를 진행할 수 있습니다.</p>
+      </div>
+    </div>
+
+    <!-- 지원 결제수단 안내 배너 -->
+    <div class="mb-6 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs sm:text-sm font-extrabold text-slate-900">💳 지원 결제수단 안내 (토스페이먼츠 안전결제)</span>
+        <span class="text-[11px] font-semibold text-slate-500">국내 9개 전 카드사(국민·하나·BC·신한·삼성·현대·롯데·농협·우리) 승인 완료</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-[11px] sm:text-xs font-bold">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400">신용·체크카드</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200">계좌이체</span>
+        <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">토스페이</span>
+        <span class="px-2.5 py-1 rounded-lg bg-yellow-50 text-amber-900 border border-yellow-200">카카오페이</span>
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200">삼성페이</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 border border-slate-300">애플페이</span>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">페이코</span>
+        <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">SSG페이</span>
+        <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">L.pay</span>
       </div>
     </div>
 
@@ -116,15 +135,15 @@
 
   <!-- 비회원 주문·결제 모달 -->
   <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <span class="text-xs text-amber-400 font-bold">비회원 간편 결제</span>
           <h3 id="modalProdName" class="font-extrabold text-base mt-0.5">상품명</h3>
         </div>
         <button type="button" id="btnCloseCheckout" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="checkoutForm" class="p-5 space-y-4">
+      <form id="checkoutForm" class="p-5 space-y-4 overflow-y-auto">
         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
           <span class="text-sm font-bold text-slate-700">최종 결제금액</span>
           <span id="modalProdPrice" class="text-xl font-extrabold text-slate-950">0원</span>
@@ -143,18 +162,10 @@
           <input type="text" id="orderAddress" required placeholder="예: 화명동 롯데캐슬 101동 지하2층" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900">
         </div>
 
-        <div>
-          <span class="block text-xs font-bold text-slate-700 mb-1.5">결제수단 선택</span>
-          <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-            <label class="cursor-pointer">
-              <input type="radio" name="payMethod" value="카드" checked class="peer sr-only">
-              <div class="p-2.5 text-center rounded-xl border border-slate-300 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white transition">신용·체크카드</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="payMethod" value="토스페이" class="peer sr-only">
-              <div class="p-2.5 text-center rounded-xl border border-slate-300 peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white transition">토스페이</div>
-            </label>
-          </div>
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold text-slate-500">신용·체크카드, 계좌이체 및 간편결제(토스·카카오·삼성·애플·페이코·SSG·L.pay) 중 선택해 주세요.</p>
+          <div id="toss-payment-method" class="rounded-xl overflow-hidden border border-slate-200 min-h-[120px]"></div>
+          <div id="toss-agreement" class="rounded-xl overflow-hidden"></div>
         </div>
 
         <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
@@ -208,11 +219,13 @@
         { id: "s_full", cat: "single", badge: "올인원", name: "1회 단독 출장세차 · 풀케어(외부+내부)", desc: "외부 고광택 코팅 + 실내 살균 집중 케어 통합", price: 50000 }
       ];
 
-      // ★ 토스페이먼츠 실운영 클라이언트 키 (API 개별 연동 키 -> live_ck_... 로 교체하세요!)
-      var TOSS_CLIENT_KEY = "live_ck_c19yvsRYHpVYYpSkqoDYYN2MZ6yFngZiWP";
+      // ★ 토스페이먼츠 실운영 클라이언트 키 (주문서형·결제창형 연동 키 -> live_gck_... 로 교체하세요!)
+      var TOSS_CLIENT_KEY = "live_gck_c19wubCvdZ3CqijXamdwYnvJBDlyH23kv3";
       var GAS_CONFIRM_URL = "https://script.google.com/macros/s/AKfycbwJOgLXChD184iSjj75GvIzSzFFKdaBRqOLAUq0hahMX-ALlmuATH_zdUDLNOa2CjxP/exec";
       var activeCategory = "all";
       var selectedProduct = null;
+      var tossWidgets = null;
+      var widgetRendered = false;
 
       var LEGAL_TEXTS = {
         terms: {
@@ -266,6 +279,37 @@
         }
       }
 
+      async function initOrUpdateTossWidget(price) {
+        var statusEl = document.getElementById("checkoutStatus");
+        if (TOSS_CLIENT_KEY.indexOf("live_gck_") !== 0 && TOSS_CLIENT_KEY.indexOf("test_gck_") !== 0) {
+          statusEl.textContent = "TOSS_CLIENT_KEY 자리에 '주문서형·결제창형 연동 키'의 클라이언트 키(live_gck_...)를 입력해 주세요.";
+          statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+          return;
+        }
+        if (typeof TossPayments !== "function") {
+          statusEl.textContent = "토스페이먼츠 결제위젯 SDK를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.";
+          statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+          return;
+        }
+        try {
+          if (!tossWidgets) {
+            var tossPayments = TossPayments(TOSS_CLIENT_KEY);
+            tossWidgets = tossPayments.widgets({ customerKey: TossPayments.ANONYMOUS });
+          }
+          await tossWidgets.setAmount({ currency: "KRW", value: price });
+          if (!widgetRendered) {
+            await Promise.all([
+              tossWidgets.renderPaymentMethods({ selector: "#toss-payment-method", variantKey: "DEFAULT" }),
+              tossWidgets.renderAgreement({ selector: "#toss-agreement", variantKey: "AGREEMENT" })
+            ]);
+            widgetRendered = true;
+          }
+        } catch (errW) {
+          statusEl.textContent = "결제위젯 불러오기 오류: " + (errW && errW.message ? errW.message : String(errW));
+          statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+        }
+      }
+
       function openCheckoutModal(prodId) {
         selectedProduct = PRODUCTS.find(function(p) { return p.id === prodId; }) || null;
         if (!selectedProduct) return;
@@ -277,6 +321,7 @@
         var modal = document.getElementById("checkoutModal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
+        initOrUpdateTossWidget(selectedProduct.price);
       }
 
       function closeCheckoutModal() {
@@ -325,16 +370,14 @@
       document.getElementById("btnCloseLegal").addEventListener("click", closeLegalModal);
       document.getElementById("btnConfirmLegal").addEventListener("click", closeLegalModal);
 
-      // 토스페이먼츠 결제 요청
-      document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+      // 토스페이먼츠 결제위젯 결제 요청
+      document.getElementById("checkoutForm").addEventListener("submit", async function(e) {
         e.preventDefault();
         if (!selectedProduct) return;
 
         var carNo = document.getElementById("orderCarNo").value.trim();
         var phone = document.getElementById("orderPhone").value.trim();
         var addr = document.getElementById("orderAddress").value.trim();
-        var payMethodEl = document.querySelector('input[name="payMethod"]:checked');
-        var payMethod = payMethodEl ? payMethodEl.value : "카드";
         var statusEl = document.getElementById("checkoutStatus");
 
         if (!carNo || !phone || !addr) {
@@ -343,53 +386,40 @@
           return;
         }
 
-        var orderId = "GOLDEN_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-        var orderName = selectedProduct.name + " (" + carNo + ")";
-
-        if (TOSS_CLIENT_KEY.indexOf("live_ck_") !== 0 && TOSS_CLIENT_KEY.indexOf("test_ck_") !== 0) {
-          statusEl.textContent = "TOSS_CLIENT_KEY 자리에 토스페이먼츠 클라이언트 키(live_ck_...)를 먼저 입력해 주세요.";
+        if (!tossWidgets || !widgetRendered) {
+          statusEl.textContent = "결제위젯이 아직 준비되지 않았습니다. 클라이언트 키(live_gck_...)를 확인해 주세요.";
           statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
           return;
         }
 
-        if (typeof TossPayments === "function") {
-          try {
-            var tossPayments = TossPayments(TOSS_CLIENT_KEY);
-            var baseUrl = (window.location.origin && window.location.origin.indexOf("http") === 0)
-              ? (window.location.origin + window.location.pathname)
-              : "https://kewnwoo25-netizen.github.io/Goldencar-chakak-/";
+        var orderId = "GOLDEN_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        var orderName = selectedProduct.name + " (" + carNo + ")";
+        var baseUrl = (window.location.origin && window.location.origin.indexOf("http") === 0)
+          ? (window.location.origin + window.location.pathname)
+          : "https://kewnwoo25-netizen.github.io/Goldencar-chakak-/";
 
-            // 차량번호/연락처/주소를 브라우저에 임시 저장 (결제 인증 후 자동 전달)
-            try {
-              localStorage.setItem("GOLDEN_PENDING_ORDER", JSON.stringify({
-                orderId: orderId,
-                carNo: carNo,
-                phone: phone,
-                addr: addr
-              }));
-            } catch (eStore) {}
+        // 차량번호/연락처/주소를 브라우저에 임시 저장 (결제 인증 후 자동 전달)
+        try {
+          localStorage.setItem("GOLDEN_PENDING_ORDER", JSON.stringify({
+            orderId: orderId,
+            carNo: carNo,
+            phone: phone,
+            addr: addr
+          }));
+        } catch (eStore) {}
 
-            tossPayments.requestPayment(payMethod, {
-              amount: selectedProduct.price,
-              orderId: orderId,
-              orderName: orderName,
-              customerName: carNo + " 고객님",
-              successUrl: baseUrl,
-              failUrl: baseUrl
-            }).catch(function(err) {
-              statusEl.textContent = "결제창 안내: " + (err && err.message ? err.message : "호스팅 도메인 등록 후 결제창이 정상 호출됩니다.");
-              statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
-            });
-            return;
-          } catch (errSdk) {
-            statusEl.textContent = "결제 연동 확인: " + errSdk.message;
-            statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
-            return;
-          }
+        try {
+          await tossWidgets.requestPayment({
+            orderId: orderId,
+            orderName: orderName,
+            customerName: carNo + " 고객님",
+            successUrl: baseUrl,
+            failUrl: baseUrl
+          });
+        } catch (err) {
+          statusEl.textContent = "결제창 안내: " + (err && err.message ? err.message : "결제가 취소되었거나 실패했습니다.");
+          statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
         }
-
-        statusEl.textContent = "토스페이먼츠 SDK가 로드되면 [" + orderName + " / " + selectedProduct.price.toLocaleString() + "원] 결제창이 바로 실행됩니다.";
-        statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200";
       });
 
       // 결제 인증 완료/실패 자동 처리 (CORS 없는 최상위 페이지 이동 방식)
