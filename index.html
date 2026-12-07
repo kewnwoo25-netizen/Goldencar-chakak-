@@ -359,19 +359,23 @@
               ? (window.location.origin + window.location.pathname)
               : "https://kewnwoo25-netizen.github.io/Goldencar-chakak-/";
 
-            var directSuccessUrl = GAS_CONFIRM_URL +
-              "?action=toss_confirm" +
-              "&carNo=" + encodeURIComponent(carNo) +
-              "&phone=" + encodeURIComponent(phone) +
-              "&addr=" + encodeURIComponent(addr);
+            // 차량번호/연락처/주소를 브라우저에 임시 저장 (결제 인증 후 자동 전달)
+            try {
+              localStorage.setItem("GOLDEN_PENDING_ORDER", JSON.stringify({
+                orderId: orderId,
+                carNo: carNo,
+                phone: phone,
+                addr: addr
+              }));
+            } catch (eStore) {}
 
             tossPayments.requestPayment(payMethod, {
               amount: selectedProduct.price,
               orderId: orderId,
               orderName: orderName,
               customerName: carNo + " 고객님",
-              successUrl: directSuccessUrl,
-              failUrl: baseUrl + "?pay=fail"
+              successUrl: baseUrl,
+              failUrl: baseUrl
             }).catch(function(err) {
               statusEl.textContent = "결제창 안내: " + (err && err.message ? err.message : "호스팅 도메인 등록 후 결제창이 정상 호출됩니다.");
               statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
@@ -388,10 +392,45 @@
         statusEl.className = "p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200";
       });
 
-      // 결제 취소/실패 시 안내 표시
-      (function checkPayFail() {
+      // 결제 인증 완료/실패 자동 처리 (CORS 없는 최상위 페이지 이동 방식)
+      (function checkPayCallback() {
         var qs = new URLSearchParams(window.location.search);
-        if (qs.get("pay") === "fail") {
+        var paymentKey = qs.get("paymentKey");
+        var orderId = qs.get("orderId");
+        var amount = qs.get("amount");
+
+        if (paymentKey && orderId && amount) {
+          var saved = {};
+          try {
+            saved = JSON.parse(localStorage.getItem("GOLDEN_PENDING_ORDER") || "{}");
+          } catch (eRead) {}
+          var carNo = qs.get("carNo") || saved.carNo || "";
+          var phone = qs.get("phone") || saved.phone || "";
+          var addr = qs.get("addr") || saved.addr || "";
+
+          // 화면에 승인 진행 중 안내 표시
+          var overlay = document.createElement("div");
+          overlay.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;";
+          overlay.innerHTML =
+            '<div style="font-size:36px;margin-bottom:14px;">💳</div>' +
+            '<div style="font-size:20px;font-weight:800;margin-bottom:8px;">결제 최종 승인 처리 중입니다...</div>' +
+            '<div style="font-size:14px;color:#cbd5e1;line-height:1.6;">잠시만 기다려 주세요. 창을 닫지 마세요!</div>';
+          document.body.appendChild(overlay);
+
+          var confirmUrl = GAS_CONFIRM_URL +
+            "?action=toss_confirm" +
+            "&paymentKey=" + encodeURIComponent(paymentKey) +
+            "&orderId=" + encodeURIComponent(orderId) +
+            "&amount=" + encodeURIComponent(amount) +
+            "&carNo=" + encodeURIComponent(carNo) +
+            "&phone=" + encodeURIComponent(phone) +
+            "&addr=" + encodeURIComponent(addr);
+
+          window.location.replace(confirmUrl);
+          return;
+        }
+
+        if (qs.get("pay") === "fail" || (qs.get("code") && qs.get("message"))) {
           var modal = document.getElementById("legalModal");
           document.getElementById("legalTitle").textContent = "결제가 취소되었거나 실패했습니다";
           document.getElementById("legalBody").textContent = "사유: " + (qs.get("message") || "고객 취소") + "\n다시 결제를 시도해 주세요.";
